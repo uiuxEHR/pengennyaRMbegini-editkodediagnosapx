@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ex edit kode coder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: 'Inter', sans-serif; background: #f3f6fb; display: flex; color: #1f2937; }
+        
+        .sidebar { width: 260px; background: #fff; height: 100vh; border-right: 1px solid #e5e7eb; position: sticky; top: 0; }
+        .logo { padding: 20px; font-weight: 700; color: #2f54eb; font-size: 20px; border-bottom: 1px solid #f3f4f6; }
+        .menu-item { padding: 12px 20px; cursor: pointer; color: #4b5563; font-size: 14px; transition: 0.2s; }
+        .menu-item:hover { background: #f9fafb; color: #2f54eb; }
+        .menu-item.active { background: #2f54eb; color: #fff; border-radius: 8px; margin: 4px 10px; }
+
+        .main { flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+        .topbar { height: 64px; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 1px solid #e5e7eb; }
+        .badge-green { background: #d1fae5; color: #065f46; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+
+        .content { padding: 24px; max-width: 1000px; }
+        .section { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #f3f4f6; padding-bottom: 15px; }
+
+        .doctor-card { border: 1px solid #f3f4f6; border-radius: 10px; padding: 16px; margin-bottom: 12px; transition: 0.3s; position: relative; }
+        .doctor-card.is-primary { border-left: 5px solid #f59e0b; background: #fffdf5; }
+        .diagnosa-item { display: flex; justify-content: space-between; align-items: flex-start; }
+        
+        .badge-primary { background: #f59e0b; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; margin-left: 8px; vertical-align: middle; }
+        .code { background: #e0ecff; color: #2f54eb; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block; margin-bottom: 8px; }
+        .klinis-text { font-weight: 600; font-size: 15px; margin: 0 0 8px 0; color: #111827; }
+        
+        .meta-info { display: flex; gap: 16px; font-size: 12px; color: #6b7280; margin-bottom: 4px; }
+        .meta-info.coder { color: #2563eb; border-top: 1px dashed #e5e7eb; padding-top: 6px; margin-top: 6px; }
+
+        .actions { display: flex; gap: 8px; }
+        .btn { padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: 0.2s; }
+        .btn-edit { background: #fff; color: #2563eb; border: 1px solid #2563eb; }
+        .btn-del { background: #fff; color: #ef4444; border: 1px solid #ef4444; }
+        .btn-icon-add { width: 36px; height: 36px; background: #2f54eb; color: #fff; border: none; cursor: pointer; font-size: 12px; }
+
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(17, 24, 39, 0.7); display: none; align-items: center; justify-content: center; z-index: 1000; }
+        .modal-box { background: #fff; padding: 24px; border-radius: 12px; width: 450px; max-height: 90vh; overflow-y: auto; }
+        .modal-box label { display: block; font-size: 11px; font-weight: 700; color: #4b5563; margin-bottom: 4px; text-transform: uppercase; }
+        .modal-box input { width: 100%; padding: 10px; margin-bottom: 16px; border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit; }
+        .modal-box input:disabled { background: #f9fafb; color: #9ca3af; }
+        
+        .toggle-container { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; padding: 10px; background: #fff7ed; border-radius: 8px; border: 1px solid #ffedd5; }
+        .coder-section { background: #f0f7ff; padding: 15px; border-radius: 10px; border: 1px solid #dbeafe; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo">EHR</div>
+    <div class="menu-item">Informasi</div>
+    <div class="menu-item">Info Pasien</div>
+    <div class="menu-item">Pengkajian</div>
+    <div class="menu-item">TTV</div>
+    <div class="menu-item">DPJP</div>
+    <div class="menu-item active">Diagnosa & Tindakan</div>
+    <div class="menu-item">Resep</div>
+    <div class="menu-item">Penunjang</div>
+    <div class="menu-item">CPPT</div>
+    <div class="menu-item">Status Pasien</div>
+    <div class="menu-item">E-Filling</div>
+</div>
+
+<div class="main">
+    <div class="topbar">
+        <strong>{Nama_Px}</strong>
+        <span class="badge-green">{Penjamin_Pasien}</span>
+    </div>
+
+    <div class="content">
+        <div class="section">
+            <div class="section-header">
+                <h3>Diagnosa</h3>
+                <button class="btn btn-icon-add" onclick="openModal()" title="Tambah Diagnosa">✎</button>
+            </div>
+            <div id="list"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modal">
+    <div class="modal-box">
+        <h4 id="modalTitle">Form Diagnosa</h4>
+        
+        <div class="toggle-container">
+            <input type="checkbox" id="isPrimary" style="width: auto; margin-bottom: 0;">
+            <label for="isPrimary" style="margin-bottom: 0; color: #9a3412;">Jadikan Diagnosa Primer Utama</label>
+        </div>
+
+        <label>Diagnosa Klinis (Dokter)</label>
+        <input id="klinis" placeholder="Deskripsi diagnosa...">
+        
+        <div style="display:flex; gap:10px">
+            <div style="flex:1">
+                <label>Penginput</label>
+                <input id="penginput" placeholder="Nama Nakes">
+            </div>
+            <div style="flex:1">
+                <label>Unit</label>
+                <input id="unit" placeholder="Unit/Poli">
+            </div>
+        </div>
+
+        <div class="coder-section">
+            <label style="color:#1d4ed8">Kode ICD-10 (Rekam Medis)</label>
+            <input id="kode" placeholder="Kode ICD-10">
+            <label style="color:#1d4ed8">Nama Coder (RM)</label>
+            <input id="perekamMedis" placeholder="Petugas Coder">
+            <input id="unitPerekam" value="Rekam Medis" style="display:none">
+        </div>
+        
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <button class="btn" style="background:#e5e7eb; flex:1" onclick="closeModal()">Batal</button>
+            <button class="btn" style="background:#2f54eb; color:#fff; flex:2" onclick="save()">Simpan Data</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let data = [
+        { 
+            kode: 'A01.1', 
+            klinis: 'Demam tifoid dengan komplikasi', 
+            penginput: 'dr. Nisa, Sp.PD', 
+            unit: 'Mawar Kuning',
+            perekamMedis: 'M. David Rizal, A.Md.PK',
+            isPrimary: true
+        },
+        { 
+            kode: 'I10', 
+            klinis: 'Essential (primary) hypertension', 
+            penginput: 'dr. Nisa, Sp.PD', 
+            unit: 'Mawar Kuning',
+            perekamMedis: 'M. David Rizal, A.Md.PK',
+            isPrimary: false
+        },
+        { 
+            kode: 'D64.9', 
+            klinis: 'Anemia, unspecified', 
+            penginput: 'dr. Nisa, Sp.PD', 
+            unit: 'Mawar Kuning',
+            perekamMedis: 'M. David Rizal, A.Md.PK',
+            isPrimary: false
+        }
+    ];
+
+    let editIndex = null;
+
+    function render() {
+        let html = '';
+        if (data.length === 0) {
+            html = `<div style="text-align:center; color:#9ca3af; padding:40px;">Belum ada data diagnosa.</div>`;
+        } else {
+            const sortedData = [...data].sort((a, b) => b.isPrimary - a.isPrimary);
+            
+            sortedData.forEach((d, i) => {
+                const originalIndex = data.findIndex(item => item === d);
+                
+                const coderInfo = d.perekamMedis ? 
+                    `<div class="meta-info coder">
+                        <span>🏷️ <b>Coder:</b> ${d.perekamMedis}</span>
+                    </div>` : '';
+
+                html += `
+                <div class="doctor-card ${d.isPrimary ? 'is-primary' : ''}">
+                    <div class="diagnosa-item">
+                        <div style="flex:1">
+                            <span class="code">${d.kode || 'Belum Coding'}</span>
+                            ${d.isPrimary ? '<span class="badge-primary">Primer</span>' : '<span style="font-size:10px; color:#9ca3af; margin-left:8px; font-weight:600;">SEKUNDER</span>'}
+                            <p class="klinis-text">${d.klinis}</p>
+                            <div class="meta-info">
+                                <span>👤 ${d.penginput}</span>
+                                <span>🏥 ${d.unit}</span>
+                            </div>
+                            ${coderInfo}
+                        </div>
+                        <div class="actions">
+                            <button class="btn btn-edit" onclick="edit(${originalIndex})">Edit/Coding</button>
+                            <button class="btn btn-del" onclick="hapus(${originalIndex})">Hapus</button>
+                        </div>
+                    </div>
+                </div>`;
+            });
+        }
+        document.getElementById('list').innerHTML = html;
+    }
+
+    function openModal() {
+        editIndex = null;
+        document.getElementById('modalTitle').innerText = 'Tambah Diagnosa';
+        resetForm(false);
+        document.getElementById('modal').style.display = 'flex';
+    }
+
+    function edit(i) {
+        editIndex = i;
+        document.getElementById('modalTitle').innerText = 'Edit & Coding ICD';
+        document.getElementById('klinis').value = data[i].klinis;
+        document.getElementById('penginput').value = data[i].penginput;
+        document.getElementById('unit').value = data[i].unit;
+        document.getElementById('kode').value = data[i].kode || '';
+        document.getElementById('perekamMedis').value = data[i].perekamMedis || '';
+        document.getElementById('isPrimary').checked = data[i].isPrimary || false;
+
+        document.getElementById('klinis').disabled = true;
+        document.getElementById('penginput').disabled = true;
+        document.getElementById('unit').disabled = true;
+        
+        document.getElementById('modal').style.display = 'flex';
+    }
+
+    function resetForm(isEdit) {
+        document.querySelectorAll('#modal input').forEach(inp => {
+            if(inp.type === 'checkbox') inp.checked = false;
+            else if(inp.id !== 'unitPerekam') inp.value = '';
+            inp.disabled = false;
+        });
+        document.getElementById('unitPerekam').value = 'Rekam Medis';
+    }
+
+    function save() {
+        const klinis = document.getElementById('klinis').value;
+        const penginput = document.getElementById('penginput').value;
+        const isPrimary = document.getElementById('isPrimary').checked;
+
+        if (!klinis || !penginput) { alert('Data diagnosa klinis wajib diisi!'); return; }
+
+        if (isPrimary) {
+            data.forEach(item => item.isPrimary = false);
+        }
+
+        const item = {
+            kode: document.getElementById('kode').value,
+            klinis: klinis,
+            penginput: penginput,
+            unit: document.getElementById('unit').value,
+            perekamMedis: document.getElementById('perekamMedis').value,
+            unitPerekam: document.getElementById('unitPerekam').value,
+            isPrimary: isPrimary
+        };
+
+        if (editIndex === null) data.push(item);
+        else data[editIndex] = item;
+
+        closeModal();
+        render();
+    }
+
+    function hapus(i) {
+        if (confirm('Hapus data ini?')) { data.splice(i, 1); render(); }
+    }
+
+    function closeModal() { document.getElementById('modal').style.display = 'none'; }
+    window.onclick = function(e) { if (e.target.id === 'modal') closeModal(); }
+    render();
+</script>
+
+</body>
+</html>
